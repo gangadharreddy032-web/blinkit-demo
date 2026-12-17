@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinkit Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6fb; padding-bottom: 70px; }
+    header { background: #f8cb46; padding: 14px; position: sticky; top: 0; }
+    header h2 { margin: 0 0 8px; font-size: 18px; }
+    input { width: 95%; padding: 10px; border: none; border-radius: 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .card h4 { margin: 6px 0 4px; font-size: 15px; }
+    .card p { margin: 0 0 10px; color: #666; font-size: 13px; }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    button { background: #f7fff9; color: #0c831f; border: 1px solid #0c831f; padding: 6px 14px; border-radius: 6px; font-weight: bold; }
+    #cart { position: fixed; bottom: 12px; left: 12px; right: 12px; background: #0c831f; color: #fff; padding: 14px; border-radius: 10px; display: none; justify-content: space-between; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>⚡ Delivery in 10 mins</h2>
+    <input type="text" placeholder="Search milk, bread, chips..." />
+  </header>
+  <div class="grid">
+    <div class="card"><h4>Amul Taaza Milk</h4><p>500 ml</p><div class="row"><b>₹28</b><button onclick="add(28)">ADD</button></div></div>
+    <div class="card"><h4>Fresh Brown Bread</h4><p>400 g</p><div class="row"><b>₹45</b><button onclick="add(45)">ADD</button></div></div>
+    <div class="card"><h4>Lay's Classic Salted</h4><p>50 g</p><div class="row"><b>₹20</b><button onclick="add(20)">ADD</button></div></div>
+    <div class="card"><h4>Farm Fresh Eggs</h4><p>6 pcs</p><div class="row"><b>₹54</b><button onclick="add(54)">ADD</button></div></div>
+  </div>
+  <div id="cart"><span id="items">0 Items</span><span id="total">₹0 • View Cart →</span></div>
+  <script>
+    let count = 0, sum = 0;
+    function add(price) {
+      count++; sum += price;
+      document.getElementById('cart').style.display = 'flex';
+      document.getElementById('items').innerText = count + ' Item(s)';
+      document.getElementById('total').innerText = '₹' + sum + ' • View Cart →';
+    }
+  </script>
+</body>
+</html>
