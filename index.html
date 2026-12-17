@@ -3,41 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blinkit Demo</title>
+  <title>Blinkit Demo v2</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6fb; padding-bottom: 70px; }
-    header { background: #f8cb46; padding: 14px; position: sticky; top: 0; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6fb; padding-bottom: 80px; }
+    header { background: #f8cb46; padding: 14px; position: sticky; top: 0; z-index: 10; }
     header h2 { margin: 0 0 8px; font-size: 18px; }
-    input { width: 95%; padding: 10px; border: none; border-radius: 8px; font-size: 14px; }
+    input { width: 94%; padding: 10px 12px; border: none; border-radius: 8px; font-size: 14px; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px; }
     .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .card h4 { margin: 6px 0 4px; font-size: 15px; }
+    .img-box { font-size: 42px; text-align: center; background: #f8f9fc; border-radius: 10px; padding: 14px 0; margin-bottom: 8px; }
+    .card h4 { margin: 4px 0; font-size: 15px; }
     .card p { margin: 0 0 10px; color: #666; font-size: 13px; }
     .row { display: flex; justify-content: space-between; align-items: center; }
-    button { background: #f7fff9; color: #0c831f; border: 1px solid #0c831f; padding: 6px 14px; border-radius: 6px; font-weight: bold; }
-    #cart { position: fixed; bottom: 12px; left: 12px; right: 12px; background: #0c831f; color: #fff; padding: 14px; border-radius: 10px; display: none; justify-content: space-between; font-weight: bold; }
+    .add-btn { background: #f7fff9; color: #0c831f; border: 1px solid #0c831f; padding: 6px 14px; border-radius: 6px; font-weight: bold; }
+    .qty-box { display: flex; align-items: center; background: #0c831f; color: #fff; border-radius: 6px; overflow: hidden; }
+    .qty-box button { background: none; border: none; color: #fff; font-weight: bold; padding: 6px 10px; font-size: 15px; }
+    #cart { position: fixed; bottom: 12px; left: 12px; right: 12px; background: #0c831f; color: #fff; padding: 14px; border-radius: 10px; display: none; justify-content: space-between; font-weight: bold; z-index: 20; }
+    #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: flex-end; z-index: 30; }
+    .sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 18px; max-height: 75vh; overflow-y: auto; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .order-btn { width: 100%; background: #0c831f; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 14px; }
   </style>
 </head>
 <body>
   <header>
     <h2>⚡ Delivery in 10 mins</h2>
-    <input type="text" placeholder="Search milk, bread, chips..." />
+    <input type="text" id="search" placeholder="Search milk, bread, chips, apples..." oninput="render()" />
   </header>
-  <div class="grid">
-    <div class="card"><h4>Amul Taaza Milk</h4><p>500 ml</p><div class="row"><b>₹28</b><button onclick="add(28)">ADD</button></div></div>
-    <div class="card"><h4>Fresh Brown Bread</h4><p>400 g</p><div class="row"><b>₹45</b><button onclick="add(45)">ADD</button></div></div>
-    <div class="card"><h4>Lay's Classic Salted</h4><p>50 g</p><div class="row"><b>₹20</b><button onclick="add(20)">ADD</button></div></div>
-    <div class="card"><h4>Farm Fresh Eggs</h4><p>6 pcs</p><div class="row"><b>₹54</b><button onclick="add(54)">ADD</button></div></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="cart" onclick="openCart()">
+    <span id="items">0 Item(s)</span>
+    <span id="total">₹0 • View Cart →</span>
   </div>
-  <div id="cart"><span id="items">0 Items</span><span id="total">₹0 • View Cart →</span></div>
+
+  <div id="modal" onclick="if(event.target===this)closeCart()">
+    <div class="sheet">
+      <div class="sheet-head"><h3>Your Cart</h3><button onclick="closeCart()" style="border:none;background:none;font-size:18px;">✕</button></div>
+      <div id="cart-list"></div>
+      <button class="order-btn" onclick="placeOrder()">Place Order • <span id="modal-total">₹0</span></button>
+    </div>
+  </div>
+
   <script>
-    let count = 0, sum = 0;
-    function add(price) {
-      count++; sum += price;
-      document.getElementById('cart').style.display = 'flex';
+    const products = [
+      { id: 1, name: "Amul Taaza Milk", weight: "500 ml", price: 28, icon: "🥛" },
+      { id: 2, name: "Fresh Brown Bread", weight: "400 g", price: 45, icon: "🍞" },
+      { id: 3, name: "Lay's Classic Salted", weight: "50 g", price: 20, icon: "🍟" },
+      { id: 4, name: "Farm Fresh Eggs", weight: "6 pcs", price: 54, icon: "🥚" },
+      { id: 5, name: "Shimla Apples", weight: "500 g", price: 85, icon: "🍎" },
+      { id: 6, name: "Coca-Cola Can", weight: "300 ml", price: 40, icon: "🥤" }
+    ];
+    let cart = {};
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      render();
+      updateBar();
+    }
+
+    function updateBar() {
+      let count = 0, sum = 0;
+      for (let id in cart) {
+        let p = products.find(x => x.id == id);
+        count += cart[id];
+        sum += p.price * cart[id];
+      }
+      document.getElementById('cart').style.display = count ? 'flex' : 'none';
       document.getElementById('items').innerText = count + ' Item(s)';
       document.getElementById('total').innerText = '₹' + sum + ' • View Cart →';
+      document.getElementById('modal-total').innerText = '₹' + sum;
     }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+      document.getElementById('grid').innerHTML = filtered.map(p => `
+        <div class="card">
+          <div class="img-box">${p.icon}</div>
+          <h4>${p.name}</h4>
+          <p>${p.weight}</p>
+          <div class="row">
+            <b>₹${p.price}</b>
+            ${cart[p.id]
+              ? `<div class="qty-box"><button onclick="changeQty(${p.id},-1)">−</button><span>${cart[p.id]}</span><button onclick="changeQty(${p.id},1)">+</button></div>`
+              : `<button class="add-btn" onclick="changeQty(${p.id},1)">ADD</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCart() {
+      document.getElementById('cart-list').innerHTML = Object.keys(cart).map(id => {
+        let p = products.find(x => x.id == id);
+        return `<div class="cart-item"><span>${p.icon} ${p.name} × ${cart[id]}</span><b>₹${p.price * cart[id]}</b></div>`;
+      }).join('');
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeCart() { document.getElementById('modal').style.display = 'none'; }
+    function placeOrder() { alert('🎉 Order Placed! Delivery in 10 mins.'); cart = {}; closeCart(); render(); updateBar(); }
+    render();
   </script>
 </body>
 </html>
